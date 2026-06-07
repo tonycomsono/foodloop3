@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodLoop - Cadastrar Alimento</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">Food<span>Loop</span></div>
+    <nav>
+      <a href="index.html">← Voltar ao início</a>
+      <a href="estoque.html">📊 Meu Estoque</a>
+      <span id="user-area"></span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="cadastro" style="padding-top:3rem;padding-bottom:3rem;max-width:660px;">
+      <h2>Cadastrar Alimento para Doação</h2>
+      <p style="text-align:center;color:#6b7280;margin-bottom:2rem;">
+        Preencha os dados do alimento. Ele ficará visível para receptores na plataforma.
+      </p>
+
+      <!-- Aviso de importar do estoque -->
+      <div id="aviso-estoque" style="display:none; background:#f0fdf4; border-left:4px solid #22C55E; border-radius:8px; padding:1rem; margin-bottom:1.5rem; font-size:0.9rem; color:#4b5563;">
+        💡 <strong>Dica:</strong> Você tem produtos no seu estoque! 
+        <button onclick="abrirModalEstoque()" style="background:#22C55E;color:white;border:none;padding:0.3rem 0.8rem;border-radius:20px;cursor:pointer;font-size:0.82rem;font-weight:700;font-family:'Nunito',sans-serif;margin-left:0.5rem;">
+          Importar do Estoque
+        </button>
+      </div>
+
+      <form id="form-alimento">
+        <label for="nome-alimento">Nome do Alimento</label>
+        <input type="text" id="nome-alimento" name="nome-alimento" placeholder="Ex: Pão francês, Banana, Arroz..." required>
+
+        <label for="categoria">Categoria</label>
+        <select id="categoria" name="categoria">
+          <option value="">Selecione uma categoria...</option>
+          <option value="🍞 Padaria">🍞 Padaria / Panificados</option>
+          <option value="🥦 Hortifruti">🥦 Hortifruti / Vegetais</option>
+          <option value="🍎 Frutas">🍎 Frutas</option>
+          <option value="🥛 Laticínios">🥛 Laticínios</option>
+          <option value="🥩 Proteínas">🥩 Carnes / Proteínas</option>
+          <option value="🍚 Grãos">🍚 Grãos / Cereais</option>
+          <option value="🧃 Bebidas">🧃 Bebidas</option>
+          <option value="🥡 Outros">🥡 Outros</option>
+        </select>
+
+        <div class="form-row">
+          <div>
+            <label for="doador-alimento">Seu nome / estabelecimento</label>
+            <input type="text" id="doador-alimento" name="doador-alimento" placeholder="Ex: Padaria Central" required>
+          </div>
+          <div>
+            <label for="quantidade-alimento">Quantidade disponível</label>
+            <input type="number" id="quantidade-alimento" name="quantidade-alimento" placeholder="Ex: 20" min="1">
+          </div>
+        </div>
+
+        <label for="local-alimento">Local (cidade / bairro)</label>
+        <input type="text" id="local-alimento" name="local-alimento" placeholder="Ex: Centro, Ibirapitanga-BA" required>
+
+        <label for="validade-alimento">Data de validade</label>
+        <input type="date" id="validade-alimento" name="validade-alimento" required>
+
+        <label for="obs-alimento">Observações (opcional)</label>
+        <textarea id="obs-alimento" name="obs-alimento" rows="2" placeholder="Ex: Embalagem aberta, produto fresco de hoje..." style="resize:vertical;"></textarea>
+
+        <button type="submit">📢 Publicar Alimento</button>
+      </form>
+
+      <div id="mensagem-alimento"></div>
+      <a href="index.html" class="link-voltar">← Cancelar e voltar</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>FoodLoop — Reduzindo o desperdício de alimentos &copy; 2025</p>
+  </footer>
+
+  <!-- Modal importar do estoque -->
+  <div id="modal-estoque" class="modal-overlay">
+    <div class="modal">
+      <button class="modal-fechar" onclick="fecharModalEstoque()">✕</button>
+      <h3>📦 Importar do Estoque</h3>
+      <p style="color:#6b7280;font-size:0.9rem;margin-bottom:1.5rem;">Selecione um produto do seu estoque para preencher o formulário automaticamente.</p>
+      <div id="lista-estoque-modal"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Define data mínima como hoje
+    document.getElementById('validade-alimento').min = new Date().toISOString().split('T')[0];
+
+    // Preencher nome do doador com usuário logado
+    const usuario = localStorage.getItem('foodloop_user');
+    if (usuario) {
+      document.getElementById('doador-alimento').value = usuario;
+    }
+
+    // Verificar se tem estoque para sugerir importação
+    const estoque = JSON.parse(localStorage.getItem('foodloop_estoque')) || [];
+    if (estoque.length > 0) {
+      document.getElementById('aviso-estoque').style.display = 'block';
+    }
+
+    function abrirModalEstoque() {
+      const estoque = JSON.parse(localStorage.getItem('foodloop_estoque')) || [];
+      const lista = document.getElementById('lista-estoque-modal');
+
+      if (estoque.length === 0) {
+        lista.innerHTML = '<p style="color:#6b7280;text-align:center;">Nenhum produto no estoque.</p>';
+      } else {
+        lista.innerHTML = estoque.map(p => `
+          <div onclick="importarProduto(${p.id})" style="cursor:pointer;padding:0.8rem;border:2px solid #e5e7eb;border-radius:8px;margin-bottom:0.6rem;transition:all 0.2s;" onmouseover="this.style.borderColor='#F97316';this.style.background='#fff7ed'" onmouseout="this.style.borderColor='#e5e7eb';this.style.background='white'">
+            <strong>${p.nome}</strong>
+            <span style="float:right;color:#6b7280;font-size:0.85rem;">Qtd: ${p.quantidade} un.</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('modal-estoque').classList.add('aberto');
+    }
+
+    function fecharModalEstoque() {
+      document.getElementById('modal-estoque').classList.remove('aberto');
+    }
+
+    function importarProduto(id) {
+      const estoque = JSON.parse(localStorage.getItem('foodloop_estoque')) || [];
+      const produto = estoque.find(p => p.id === id);
+      if (produto) {
+        document.getElementById('nome-alimento').value = produto.nome;
+        if (produto.quantidade) {
+          document.getElementById('quantidade-alimento').value = produto.quantidade;
+        }
+        fecharModalEstoque();
+      }
+    }
+
+    // Fechar modal clicando fora
+    document.getElementById('modal-estoque').addEventListener('click', function(e) {
+      if (e.target === this) fecharModalEstoque();
+    });
+
+    // Submit do formulário
+    document.getElementById('form-alimento').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome-alimento').value.trim();
+      const doador = document.getElementById('doador-alimento').value.trim();
+      const local = document.getElementById('local-alimento').value.trim();
+      const validade = document.getElementById('validade-alimento').value;
+      const categoria = document.getElementById('categoria').value;
+      const quantidade = document.getElementById('quantidade-alimento').value;
+      const obs = document.getElementById('obs-alimento').value.trim();
+
+      const novoAlimento = {
+        id: Date.now(),
+        nome,
+        doador,
+        local,
+        validade,
+        categoria,
+        quantidade: quantidade ? parseInt(quantidade) : null,
+        obs,
+        criadoEm: new Date().toISOString()
+      };
+
+      const alimentos = JSON.parse(localStorage.getItem('foodloop_alimentos')) || [];
+      alimentos.unshift(novoAlimento); // Adiciona no início
+      localStorage.setItem('foodloop_alimentos', JSON.stringify(alimentos));
+
+      const msg = document.getElementById('mensagem-alimento');
+      msg.textContent = '✅ Alimento publicado com sucesso! Redirecionando...';
+      msg.style.color = '#22C55E';
+
+      setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+    });
+  </script>
+</body>
+</html>

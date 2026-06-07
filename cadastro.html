@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodLoop - Cadastro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">Food<span>Loop</span></div>
+    <nav>
+      <a href="index.html">← Voltar ao início</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="cadastro" style="padding-top:3rem;padding-bottom:3rem;">
+      <h2>Cadastre-se no FoodLoop</h2>
+      <p style="text-align:center;color:#6b7280;margin-bottom:2rem;">
+        Crie sua conta e comece a fazer parte da solução contra o desperdício de alimentos.
+      </p>
+
+      <form id="form-cadastro">
+        <label for="nome">Nome completo</label>
+        <input type="text" id="nome" name="nome" placeholder="Seu nome ou nome do estabelecimento" required>
+
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+
+        <div class="form-row">
+          <div>
+            <label for="telefone">Telefone (opcional)</label>
+            <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000">
+          </div>
+          <div>
+            <label for="endereco">Cidade / Região</label>
+            <input type="text" id="endereco" name="endereco" placeholder="Ex: Ibirapitanga-BA" required>
+          </div>
+        </div>
+
+        <label for="tipo">Você é:</label>
+        <select id="tipo" name="tipo" required>
+          <option value="">Selecione seu perfil...</option>
+          <option value="doador">🏪 Doador — Mercado, padaria, restaurante ou produtor</option>
+          <option value="receptor">🙋 Receptor — Pessoa física que deseja receber alimentos</option>
+        </select>
+
+        <div id="info-tipo" style="display:none; margin-bottom:1.2rem;"></div>
+
+        <button type="submit">Criar minha conta 🚀</button>
+      </form>
+
+      <div id="mensagem-cadastro"></div>
+      <a href="index.html" class="link-voltar">Já tem conta? Voltar ao início</a>
+    </section>
+  </main>
+
+  <footer>
+    <p>FoodLoop — Reduzindo o desperdício de alimentos &copy; 2025</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // Info dinâmica por tipo
+    document.getElementById('tipo').addEventListener('change', function () {
+      const info = document.getElementById('info-tipo');
+      if (this.value === 'doador') {
+        info.style.display = 'block';
+        info.style.background = '#fff7ed';
+        info.style.borderLeft = '4px solid #F97316';
+        info.style.padding = '0.9rem 1rem';
+        info.style.borderRadius = '8px';
+        info.style.fontSize = '0.88rem';
+        info.style.color = '#4b5563';
+        info.innerHTML = '🏪 <strong>Doadores</strong> podem cadastrar alimentos para doação e ter acesso ao Controle de Estoque Inteligente. Você é protegido pela <strong>Lei nº 14.016/2020</strong>.';
+      } else if (this.value === 'receptor') {
+        info.style.display = 'block';
+        info.style.background = '#f0fdf4';
+        info.style.borderLeft = '4px solid #22C55E';
+        info.style.padding = '0.9rem 1rem';
+        info.style.borderRadius = '8px';
+        info.style.fontSize = '0.88rem';
+        info.style.color = '#4b5563';
+        info.innerHTML = '🙋 <strong>Receptores</strong> podem buscar e solicitar alimentos disponíveis próximos ao vencimento, de forma gratuita.';
+      } else {
+        info.style.display = 'none';
+      }
+    });
+
+    document.getElementById('form-cadastro').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value.trim();
+      const tipo = document.getElementById('tipo').value;
+
+      localStorage.setItem('foodloop_user', nome);
+      localStorage.setItem('foodloop_user_tipo', tipo);
+
+      const msg = document.getElementById('mensagem-cadastro');
+      msg.textContent = '✅ Conta criada com sucesso! Redirecionando...';
+      msg.style.color = '#22C55E';
+
+      setTimeout(() => {
+        if (tipo === 'doador') {
+          window.location.href = 'cadastro-alimento.html';
+        } else {
+          window.location.href = 'index.html';
+        }
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
